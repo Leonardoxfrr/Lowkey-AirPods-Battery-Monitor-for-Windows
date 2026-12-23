@@ -33,7 +33,7 @@
 
 **No Python or administrator access required.** You'll need AirPods Pro 2 and a 64-bit Windows PC with Bluetooth Low Energy. Lowkey follows your Windows theme. Tested on Windows 11 x64.
 
-1. [Download **Lowkey.exe**](https://github.com/Leonardoxfrr/Lowkey-AirPods-Battery-Monitor-for-Windows/releases/latest/download/Lowkey.exe) and save it somewhere permanent. The GitHub source archives are for developers.
+1. [Download **Lowkey.exe**](https://github.com/Leonardoxfrr/Lowkey-AirPods-Battery-Monitor-for-Windows/releases/latest/download/Lowkey.exe) and save it somewhere permanent. The GitHub source archives are for developers. [Check your download](#check-your-download) before the first launch.
 2. Double-click **Lowkey.exe**. The first launch may take a few seconds. This release is unsigned, so Windows may show a publisher warning. The [release notes](https://github.com/Leonardoxfrr/Lowkey-AirPods-Battery-Monitor-for-Windows/releases/latest) include the SHA-256 checksum.
 3. Open your AirPods case near the PC and connect the earbuds to Windows. Their Bluetooth name must contain `AirPods Pro`.
 4. Lowkey updates automatically, even in the system tray. If the first reading takes a while, briefly open the case again near your PC.
@@ -41,6 +41,17 @@
 Close the window to keep monitoring in the system tray. Click the number or headphone icon to reopen Lowkey. You can also right-click it and choose **Open** or **Quit**. If the icon is behind the arrow, drag it next to the clock.
 
 **Updating** · Quit Lowkey from the tray, then replace the old EXE with the new one. Your preferences stay on this PC. If you used PodMinutes, quit it and remove its old startup shortcut before switching.
+
+### Check your download
+
+Before launching an unsigned build, open the [release assets](https://github.com/Leonardoxfrr/Lowkey-AirPods-Battery-Monitor-for-Windows/releases/latest) and get `Lowkey.exe.sha256` from the same version as `Lowkey.exe`. In PowerShell, open the folder containing both files and run the following commands.
+
+```powershell
+Get-FileHash -LiteralPath .\Lowkey.exe -Algorithm SHA256
+Get-Content -LiteralPath .\Lowkey.exe.sha256
+```
+
+Compare the 64 hexadecimal characters, ignoring letter case. If the values differ, leave the file closed and check that both downloads came from the same release. A match checks file integrity. It does not identify the publisher.
 
 ## Tray percentage and alerts
 
@@ -96,12 +107,17 @@ Battery readings and device addresses stay in memory. The EXE stores your two pr
 
 ## Run from source or build the EXE
 
-Only developers need [Python 3.12 for Windows x64](https://www.python.org/downloads/release/python-31210/) with the Python launcher. Extract the [source ZIP](https://github.com/Leonardoxfrr/Lowkey-AirPods-Battery-Monitor-for-Windows/archive/refs/heads/main.zip) and double-click **Start.cmd**. It installs dependencies in `.venv` on first launch. The source version keeps `settings.ini` beside the script.
+Only developers need [Python 3.12 for Windows x64](https://www.python.org/downloads/release/python-31210/) with the Python launcher. Extract the [source ZIP](https://github.com/Leonardoxfrr/Lowkey-AirPods-Battery-Monitor-for-Windows/archive/refs/heads/main.zip) and double-click [Start.cmd](Start.cmd). It installs [the pinned dependencies](requirements.txt) in `.venv` on first launch. The source version keeps `settings.ini` beside the script.
 
-To run the tests and create `dist\Lowkey.exe`, open PowerShell in the source folder. The tests simulate Windows devices and radio packets.
+Open PowerShell in the source folder after setup. Run the tests first. They simulate Windows devices and radio packets.
 
 ```powershell
 .\.venv\Scripts\python.exe -m unittest -v
+```
+
+To build `dist\Lowkey.exe`, continue in the same folder.
+
+```powershell
 .\.venv\Scripts\python.exe -m pip install PyInstaller==6.22.3
 .\.venv\Scripts\python.exe -m PyInstaller --onefile --windowed --noupx --name Lowkey --icon Lowkey.ico --version-file version.txt lowkey.py
 ```
